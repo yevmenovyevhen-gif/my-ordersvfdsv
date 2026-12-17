@@ -220,6 +220,13 @@
                         <div class="flex items-center gap-2 shrink-0">
                             <button
                                 type="button"
+                                id="profile-sync-btn"
+                                class="hidden px-4 py-2.5 rounded-full bg-white dark:bg-[#1c1c1e] border border-black/[0.06] dark:border-white/[0.08] text-[#1d1d1f] dark:text-neutral-200 text-xs sm:text-sm font-semibold transition active:scale-[0.98]"
+                            >
+                                Обновить
+                            </button>
+                            <button
+                                type="button"
                                 id="profile-login-btn"
                                 class="px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-[0.98]"
                             >
@@ -692,6 +699,7 @@
             const subEl = document.getElementById('profile-status-sub');
             const loginBtn = document.getElementById('profile-login-btn');
             const logoutBtn = document.getElementById('profile-logout-btn');
+            const syncBtn = document.getElementById('profile-sync-btn');
             if (!titleEl || !subEl || !loginBtn || !logoutBtn) return;
 
             if (currentUser && currentUser.email) {
@@ -699,11 +707,13 @@
                 subEl.textContent = 'Синхронизация активна';
                 loginBtn.classList.add('hidden');
                 logoutBtn.classList.remove('hidden');
+                if (syncBtn) syncBtn.classList.remove('hidden');
             } else {
                 titleEl.textContent = 'Профиль';
                 subEl.textContent = 'Войдите для синхронизации';
                 loginBtn.classList.remove('hidden');
                 logoutBtn.classList.add('hidden');
+                if (syncBtn) syncBtn.classList.add('hidden');
             }
         }
 
@@ -1502,6 +1512,32 @@
             // Profile & Auth events
             document.getElementById('profile-login-btn').addEventListener('click', () => {
                 openAuthModal();
+            });
+            document.getElementById('profile-sync-btn').addEventListener('click', async () => {
+                const subEl = document.getElementById('profile-status-sub');
+                if (!cloudReady || !currentUser || !fbDb || !fbMod) return;
+                subEl.textContent = 'Обновление...';
+                try {
+                    const ordersRef = fbMod.doc(fbDb, 'artifacts', fbAppId, 'users', currentUser.uid, 'state', 'orders');
+                    const catRef = fbMod.doc(fbDb, 'artifacts', fbAppId, 'users', currentUser.uid, 'state', 'catalog');
+                    const [oSnap, cSnap] = await Promise.all([fbMod.getDoc(ordersRef), fbMod.getDoc(catRef)]);
+                    if (oSnap.exists() && Array.isArray(oSnap.data().items)) {
+                        orders = oSnap.data().items;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+                        renderOrders();
+                    }
+                    if (cSnap.exists() && Array.isArray(cSnap.data().items)) {
+                        catalog = cSnap.data().items;
+                        localStorage.setItem(CATALOG_KEY, JSON.stringify(catalog));
+                        updateCatalogSubtitle();
+                    }
+                    if (activeView === 'analytics') renderAnalytics();
+                    const t = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    subEl.textContent = `Обновлено в ${t}`;
+                } catch (err) {
+                    console.error(err);
+                    subEl.textContent = 'Ошибка обновления';
+                }
             });
             document.getElementById('profile-logout-btn').addEventListener('click', async () => {
                 if (currentUser && fbAuth && fbMod) {
