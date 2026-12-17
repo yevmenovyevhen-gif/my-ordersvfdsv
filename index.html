@@ -316,15 +316,15 @@
 
     <!-- ORDER MODAL -->
     <div id="order-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4">
-        <form id="order-form" class="bg-white dark:bg-[#1c1c1e] w-full sm:max-w-lg sm:rounded-[28px] rounded-t-[28px] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <form id="order-form" class="bg-white dark:bg-[#1c1c1e] w-full sm:max-w-lg sm:rounded-[28px] rounded-t-[28px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
             <!-- Header -->
             <div class="flex items-center justify-between px-5 py-4 border-b border-black/[0.05] dark:border-white/[0.08]">
                 <div class="flex items-center gap-2.5">
-                    <span id="modal-order-num" class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">#1001</span>
-                    <h2 id="modal-title" class="text-base font-bold">Новый заказ</h2>
+                    <span id="modal-order-num" class="px-3 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs font-semibold text-neutral-500 dark:text-neutral-400">#1001</span>
+                    <h2 id="modal-title" class="text-lg sm:text-base font-bold">Новый заказ</h2>
                 </div>
-                <button type="button" id="close-modal-btn" class="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
+                <button type="button" id="close-modal-btn" class="w-10 h-10 sm:w-8 sm:h-8 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white transition">
+                    <i data-lucide="x" class="w-5 h-5 sm:w-4 sm:h-4"></i>
                 </button>
             </div>
 
@@ -332,79 +332,79 @@
             <div class="p-5 overflow-y-auto thin-scroll space-y-5">
                 <!-- Status -->
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">Статус</label>
+                    <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">Статус</label>
                     <div id="form-status-btns" class="flex flex-wrap items-center gap-2"></div>
                 </div>
 
                 <!-- Client Block -->
-                <div class="space-y-2.5">
-                    <div class="grid grid-cols-2 gap-2.5">
+                <div class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2.5">
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Имя</label>
-                            <input id="f-first-name" type="text" required placeholder="Имя" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                            <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Имя</label>
+                            <input id="f-first-name" type="text" required placeholder="Имя" class="w-full px-4 py-3 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Фамилия</label>
-                            <input id="f-last-name" type="text" placeholder="Фамилия" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                            <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Фамилия</label>
+                            <input id="f-last-name" type="text" placeholder="Фамилия" class="w-full px-4 py-3 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Контакт</label>
-                        <input id="f-contact" type="text" placeholder="Телефон или Telegram" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                        <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Контакт</label>
+                        <input id="f-contact" type="text" placeholder="Телефон или Telegram" class="w-full px-4 py-3 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Доставка</label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <input id="f-country" type="text" placeholder="Страна" class="px-3 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
-                            <input id="f-city" type="text" placeholder="Город" class="px-3 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
-                            <input id="f-address" type="text" placeholder="Адрес" class="px-3 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                        <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Доставка</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-2">
+                            <input id="f-country" type="text" placeholder="Страна" class="px-3.5 py-3 sm:px-3 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                            <input id="f-city" type="text" placeholder="Город" class="px-3.5 py-3 sm:px-3 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                            <input id="f-address" type="text" placeholder="Адрес" class="col-span-2 sm:col-span-1 px-3.5 py-3 sm:px-3 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                         </div>
                     </div>
                 </div>
 
                 <!-- Payment Method -->
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Оплата</label>
-                    <div id="form-payment-btns" class="grid grid-cols-3 gap-1.5 bg-[#f5f5f7] dark:bg-[#2c2c2e] p-1 rounded-2xl"></div>
-                    <input id="f-pay-other" type="text" placeholder="Укажите способ" class="hidden mt-2 w-full px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                    <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">Оплата</label>
+                    <div id="form-payment-btns" class="grid grid-cols-3 gap-1.5 bg-[#f5f5f7] dark:bg-[#2c2c2e] p-1.5 sm:p-1 rounded-2xl"></div>
+                    <input id="f-pay-other" type="text" placeholder="Укажите способ" class="hidden mt-2.5 w-full px-4 py-3 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                 </div>
 
                 <!-- Compact Items Box -->
-                <div class="rounded-[20px] bg-[#f5f5f7]/80 dark:bg-[#2c2c2e]/60 border border-black/[0.04] dark:border-white/[0.06] p-3.5">
-                    <div class="flex items-center justify-between mb-2.5">
+                <div class="rounded-[22px] bg-[#f5f5f7]/80 dark:bg-[#2c2c2e]/60 border border-black/[0.04] dark:border-white/[0.06] p-4 sm:p-3.5">
+                    <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <label class="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Товары</label>
-                            <span id="items-count-badge" class="px-2 py-0.5 rounded-full bg-white dark:bg-[#1c1c1e] text-[10px] font-semibold text-neutral-500">0</span>
+                            <label class="text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400">Товары</label>
+                            <span id="items-count-badge" class="px-2.5 py-0.5 rounded-full bg-white dark:bg-[#1c1c1e] text-xs sm:text-[10px] font-semibold text-neutral-500">0</span>
                         </div>
-                        <button type="button" id="open-picker-btn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white dark:bg-[#1c1c1e] hover:opacity-80 text-[11px] font-semibold text-[#0071e3] shadow-sm transition active:scale-[0.98]">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <button type="button" id="open-picker-btn" class="inline-flex items-center gap-1.5 px-4 py-2 sm:px-3 sm:py-1.5 rounded-full bg-white dark:bg-[#1c1c1e] hover:opacity-80 text-sm sm:text-[11px] font-semibold text-[#0071e3] shadow-sm transition active:scale-[0.98]">
+                            <i data-lucide="plus" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
                             <span>Добавить</span>
                         </button>
                     </div>
 
-                    <div id="items-list" class="max-h-[180px] overflow-y-auto thin-scroll pr-1 space-y-1.5"></div>
+                    <div id="items-list" class="max-h-[240px] sm:max-h-[180px] overflow-y-auto thin-scroll pr-1 space-y-2.5 sm:space-y-1.5"></div>
 
-                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.08]">
-                        <span class="text-xs font-medium text-neutral-500">Итого</span>
-                        <span id="form-total" class="text-base font-bold">0 €</span>
+                    <div class="flex items-center justify-between mt-3.5 pt-3 border-t border-black/[0.06] dark:border-white/[0.08]">
+                        <span class="text-sm sm:text-xs font-medium text-neutral-500">Итого</span>
+                        <span id="form-total" class="text-lg sm:text-base font-bold">0 €</span>
                     </div>
                 </div>
 
                 <!-- Note -->
                 <div>
-                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1">Комментарий</label>
-                    <textarea id="f-note" rows="2" placeholder="Заметка" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 resize-none"></textarea>
+                    <label class="block text-xs sm:text-[11px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5">Комментарий</label>
+                    <textarea id="f-note" rows="2" placeholder="Заметка" class="w-full px-4 py-3 sm:px-3.5 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 resize-none"></textarea>
                 </div>
             </div>
 
             <!-- Footer -->
-            <div class="px-5 py-3.5 border-t border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-white dark:bg-[#1c1c1e]">
-                <button type="button" id="delete-order-btn" class="hidden px-4 py-2.5 rounded-2xl text-red-500 hover:bg-red-500/10 text-xs font-semibold transition">Удалить</button>
+            <div class="px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:py-3.5 border-t border-black/[0.05] dark:border-white/[0.08] flex items-center justify-between gap-2.5 bg-white dark:bg-[#1c1c1e]">
+                <button type="button" id="delete-order-btn" class="hidden px-4 py-3 sm:py-2.5 rounded-2xl text-red-500 hover:bg-red-500/10 text-sm sm:text-xs font-semibold transition">Удалить</button>
                 <div class="flex items-center gap-2 ml-auto">
-                    <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs font-semibold">Отмена</button>
-                    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-xs font-semibold shadow-sm transition">Сохранить</button>
+                    <button type="button" id="cancel-modal-btn" class="px-5 py-3 sm:px-4 sm:py-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-sm sm:text-xs font-semibold">Отмена</button>
+                    <button type="submit" class="px-6 py-3 sm:px-5 sm:py-2.5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm sm:text-xs font-semibold shadow-sm transition">Сохранить</button>
                 </div>
             </div>
         </form>
@@ -963,12 +963,12 @@
             const el = document.getElementById('form-status-btns');
             el.innerHTML = STATUS_LIST.map(s => {
                 const active = formStatus === s.id;
-                return `<button type="button" data-st="${s.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                return `<button type="button" data-st="${s.id}" class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-3 sm:py-1.5 rounded-full text-sm sm:text-xs font-semibold transition ${
                     active
                         ? `${s.badge} ${s.ring}`
                         : 'bg-[#f5f5f7] dark:bg-[#2c2c2e] text-neutral-500 dark:text-neutral-400 hover:opacity-80'
                 }">
-                    <span class="w-1.5 h-1.5 rounded-full ${active ? s.dot : 'bg-neutral-400/60'}"></span>
+                    <span class="w-2 h-2 sm:w-1.5 sm:h-1.5 rounded-full ${active ? s.dot : 'bg-neutral-400/60'}"></span>
                     <span>${s.label}</span>
                 </button>`;
             }).join('');
@@ -981,7 +981,7 @@
             const el = document.getElementById('form-payment-btns');
             el.innerHTML = PAYMENT_METHODS.map(m => {
                 const active = formPayment === m;
-                return `<button type="button" data-pm="${m}" class="py-2 rounded-xl text-xs font-semibold transition ${
+                return `<button type="button" data-pm="${m}" class="py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold transition ${
                     active ? 'bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm' : 'text-neutral-500'
                 }">${m}</button>`;
             }).join('');
@@ -1002,13 +1002,15 @@
         function renderFormItems() {
             const el = document.getElementById('items-list');
             el.innerHTML = formItems.map((item, idx) => `
-                <div class="flex items-center gap-1.5 bg-white dark:bg-[#1c1c1e] rounded-2xl p-1.5 border border-black/[0.04] dark:border-white/[0.06]">
-                    <input type="text" data-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" placeholder="Название" class="item-inp flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-transparent text-xs sm:text-sm focus:outline-none">
-                    <input type="number" min="1" data-idx="${idx}" data-field="qty" value="${item.qty}" class="item-inp w-12 px-1.5 py-1.5 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs font-semibold text-center focus:outline-none">
-                    <input type="number" min="0" step="0.01" data-idx="${idx}" data-field="price" value="${item.price}" placeholder="€" class="item-inp w-16 px-2 py-1.5 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs font-semibold text-right focus:outline-none">
-                    <button type="button" data-del-idx="${idx}" class="del-item-btn w-7 h-7 rounded-xl flex items-center justify-center text-neutral-400 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">
-                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                    </button>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5 bg-white dark:bg-[#1c1c1e] rounded-2xl p-2.5 sm:p-1.5 border border-black/[0.04] dark:border-white/[0.06]">
+                    <input type="text" data-idx="${idx}" data-field="name" value="${escapeHtml(item.name)}" placeholder="Название" class="item-inp flex-1 min-w-0 px-3 py-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-[#f5f5f7]/60 sm:bg-transparent dark:bg-[#2c2c2e]/60 sm:dark:bg-transparent text-base sm:text-sm focus:outline-none">
+                    <div class="flex items-center gap-2 sm:gap-1.5">
+                        <input type="number" min="1" data-idx="${idx}" data-field="qty" value="${item.qty}" class="item-inp w-16 sm:w-12 px-2 py-2 sm:px-1.5 sm:py-1.5 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-xs font-semibold text-center focus:outline-none">
+                        <input type="number" min="0" step="0.01" data-idx="${idx}" data-field="price" value="${item.price}" placeholder="€" class="item-inp flex-1 sm:flex-none sm:w-16 px-3 py-2 sm:px-2 sm:py-1.5 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-base sm:text-xs font-semibold text-right focus:outline-none">
+                        <button type="button" data-del-idx="${idx}" class="del-item-btn w-10 h-10 sm:w-7 sm:h-7 rounded-xl bg-[#f5f5f7] sm:bg-transparent dark:bg-[#2c2c2e] sm:dark:bg-transparent flex items-center justify-center text-neutral-400 hover:text-red-500 hover:bg-red-500/10 transition shrink-0">
+                            <i data-lucide="x" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('');
 
