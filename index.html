@@ -93,7 +93,7 @@
             <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
                 <!-- ORDERS VIEW -->
                 <section id="orders-view">
-                    <div id="orders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                    <div id="orders-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
                     <div id="empty-state" class="hidden text-center py-16">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-white dark:bg-[#1c1c1e] flex items-center justify-center shadow-sm mb-3">
                             <i data-lucide="inbox" class="w-6 h-6 text-neutral-400"></i>
@@ -486,8 +486,8 @@
     </div>
 
     <!-- AUTH MODAL -->
-    <div id="auth-modal" class="hidden fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-sm sm:p-4">
-        <form id="auth-form" class="bg-white dark:bg-[#1c1c1e] w-full sm:max-w-sm sm:rounded-[28px] rounded-t-[28px] shadow-2xl overflow-hidden">
+    <div id="auth-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <form id="auth-form" class="bg-white dark:bg-[#1c1c1e] w-full max-w-sm rounded-[28px] shadow-2xl overflow-hidden my-auto">
             <div class="flex items-center justify-between px-5 py-4 border-b border-black/5 dark:border-white/10">
                 <h2 class="text-base font-bold">Личный профиль</h2>
                 <button type="button" id="close-auth-btn" class="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] flex items-center justify-center text-neutral-500 hover:text-black dark:hover:text-white transition">
@@ -904,23 +904,23 @@
                 const payLabel = o.paymentMethod === 'Другое' && o.paymentOther ? o.paymentOther : (o.paymentMethod || 'Карта');
 
                 return `
-                    <div data-id="${o.id}" class="order-card group cursor-pointer bg-white dark:bg-[#1c1c1e] rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] p-5 flex flex-col justify-between min-h-[190px] hover:shadow-md hover:-translate-y-0.5 transition">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[11px] font-semibold text-neutral-500 dark:text-neutral-400">${escapeHtml(o.number)}</span>
-                            <button type="button" data-cycle-id="${o.id}" class="cycle-status-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold ${st.badge} hover:opacity-80 transition">
-                                <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>
-                                <span>${st.label}</span>
+                    <div data-id="${o.id}" class="order-card group cursor-pointer bg-white dark:bg-[#1c1c1e] rounded-[20px] sm:rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col justify-between min-h-[155px] sm:min-h-[190px] hover:shadow-md hover:-translate-y-0.5 transition">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[10px] sm:text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">${escapeHtml(o.number)}</span>
+                            <button type="button" data-cycle-id="${o.id}" class="cycle-status-btn inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold ${st.badge} hover:opacity-80 transition truncate">
+                                <span class="w-1.5 h-1.5 rounded-full ${st.dot} shrink-0"></span>
+                                <span class="truncate">${st.label}</span>
                             </button>
                         </div>
 
-                        <div class="text-center my-5">
-                            <div class="text-lg font-bold tracking-tight truncate">${escapeHtml(fullName)}</div>
-                            <div class="text-xs text-neutral-400 mt-1 truncate">${itemsCount} шт · ${escapeHtml(o.country || o.contact || '—')}</div>
+                        <div class="text-center my-3 sm:my-5">
+                            <div class="text-sm sm:text-lg font-bold tracking-tight truncate">${escapeHtml(fullName)}</div>
+                            <div class="text-[11px] sm:text-xs text-neutral-400 mt-0.5 sm:mt-1 truncate">${itemsCount} шт · ${escapeHtml(o.country || o.contact || '—')}</div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2 pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
-                            <div class="text-base font-bold">${formatEuro(total)}</div>
-                            <span class="px-2.5 py-1 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate max-w-[120px]">${escapeHtml(payLabel)}</span>
+                        <div class="flex items-center justify-between gap-1.5 pt-2.5 sm:pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
+                            <div class="text-sm sm:text-base font-bold shrink-0">${formatEuro(total)}</div>
+                            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[10px] sm:text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate max-w-[78px] sm:max-w-[120px]">${escapeHtml(payLabel)}</span>
                         </div>
                     </div>
                 `;
