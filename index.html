@@ -80,20 +80,20 @@
                 </div>
 
                 <!-- Orders Toolbar -->
-                <div id="orders-toolbar" class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 flex flex-col sm:flex-row gap-2.5">
+                <div id="orders-toolbar" class="max-w-5xl mx-auto px-4 sm:px-6 pb-3.5 flex flex-col sm:flex-row gap-2.5">
                     <div class="relative flex-1">
                         <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="search-input" type="text" placeholder="Поиск" class="w-full pl-10 pr-4 py-2 rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.06] dark:border-white/[0.08] text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
+                        <input id="search-input" type="text" placeholder="Поиск" class="w-full pl-10 pr-4 py-2.5 sm:py-2 rounded-2xl bg-white dark:bg-[#1c1c1e] border border-black/[0.06] dark:border-white/[0.08] text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30">
                     </div>
-                    <div id="status-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+                    <div id="status-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
                 </div>
             </header>
 
             <!-- CONTENT -->
-            <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+            <main class="max-w-5xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-5 flex-1">
                 <!-- ORDERS VIEW -->
                 <section id="orders-view">
-                    <div id="orders-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
+                    <div id="orders-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
                     <div id="empty-state" class="hidden text-center py-16">
                         <div class="w-14 h-14 mx-auto rounded-3xl bg-white dark:bg-[#1c1c1e] flex items-center justify-center shadow-sm mb-3">
                             <i data-lucide="inbox" class="w-6 h-6 text-neutral-400"></i>
@@ -297,19 +297,19 @@
     </div>
 
     <!-- MOBILE BOTTOM NAV -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/85 dark:bg-[#1c1c1e]/85 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] px-3 py-2">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-xl border-t border-black/[0.06] dark:border-white/[0.08] px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
         <div class="grid grid-cols-3 gap-1 max-w-md mx-auto">
-            <button type="button" data-nav="orders" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+            <button type="button" data-nav="orders" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-2 rounded-2xl transition">
                 <i data-lucide="layout-grid" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Заказы</span>
+                <span class="text-xs font-semibold">Заказы</span>
             </button>
-            <button type="button" data-nav="analytics" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+            <button type="button" data-nav="analytics" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-2 rounded-2xl transition">
                 <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Аналитика</span>
+                <span class="text-xs font-semibold">Аналитика</span>
             </button>
-            <button type="button" data-nav="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl transition">
+            <button type="button" data-nav="settings" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 py-2 rounded-2xl transition">
                 <i data-lucide="settings" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Настройки</span>
+                <span class="text-xs font-semibold">Настройки</span>
             </button>
         </div>
     </nav>
@@ -854,8 +854,8 @@
             const el = document.getElementById('status-filters');
             el.innerHTML = tabs.map(t => {
                 const active = statusFilter === t.id;
-                const dot = t.dot ? `<span class="w-1.5 h-1.5 rounded-full ${t.dot}"></span>` : '';
-                return `<button type="button" data-filter="${t.id}" class="filter-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                const dot = t.dot ? `<span class="w-2 h-2 sm:w-1.5 sm:h-1.5 rounded-full ${t.dot}"></span>` : '';
+                return `<button type="button" data-filter="${t.id}" class="filter-chip shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-3 sm:py-1.5 rounded-full text-[13px] sm:text-xs font-semibold transition ${
                     active ? 'bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f]' : 'bg-white dark:bg-[#1c1c1e] text-neutral-600 dark:text-neutral-400 border border-black/[0.06] dark:border-white/[0.08]'
                 }">${dot}<span>${t.label}</span><span class="opacity-60">${counts[t.id] || 0}</span></button>`;
             }).join('');
@@ -914,23 +914,23 @@
                 const payLabel = o.paymentMethod === 'Другое' && o.paymentOther ? o.paymentOther : (o.paymentMethod || 'Карта');
 
                 return `
-                    <div data-id="${o.id}" class="order-card group cursor-pointer bg-white dark:bg-[#1c1c1e] rounded-[20px] sm:rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col justify-between min-h-[155px] sm:min-h-[190px] hover:shadow-md hover:-translate-y-0.5 transition">
+                    <div data-id="${o.id}" class="order-card group cursor-pointer bg-white dark:bg-[#1c1c1e] rounded-[22px] sm:rounded-[24px] border border-black/[0.06] dark:border-white/[0.08] p-4 sm:p-5 flex flex-col justify-between min-h-[175px] sm:min-h-[190px] hover:shadow-md hover:-translate-y-0.5 active:scale-[0.98] transition">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[10px] sm:text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">${escapeHtml(o.number)}</span>
-                            <button type="button" data-cycle-id="${o.id}" class="cycle-status-btn inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-semibold ${st.badge} hover:opacity-80 transition truncate">
+                            <span class="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-[#2c2c2e] text-xs sm:text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 shrink-0">${escapeHtml(o.number)}</span>
+                            <button type="button" data-cycle-id="${o.id}" class="cycle-status-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs sm:text-[11px] font-semibold ${st.badge} hover:opacity-80 transition truncate">
                                 <span class="w-1.5 h-1.5 rounded-full ${st.dot} shrink-0"></span>
                                 <span class="truncate">${st.label}</span>
                             </button>
                         </div>
 
-                        <div class="text-center my-3 sm:my-5">
-                            <div class="text-sm sm:text-lg font-bold tracking-tight truncate">${escapeHtml(fullName)}</div>
-                            <div class="text-[11px] sm:text-xs text-neutral-400 mt-0.5 sm:mt-1 truncate">${itemsCount} шт · ${escapeHtml(o.country || o.contact || '—')}</div>
+                        <div class="text-center my-3.5 sm:my-5">
+                            <div class="text-[15px] sm:text-lg font-bold tracking-tight truncate">${escapeHtml(fullName)}</div>
+                            <div class="text-xs text-neutral-400 mt-1 truncate">${itemsCount} шт · ${escapeHtml(o.country || o.contact || '—')}</div>
                         </div>
 
-                        <div class="flex items-center justify-between gap-1.5 pt-2.5 sm:pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
-                            <div class="text-sm sm:text-base font-bold shrink-0">${formatEuro(total)}</div>
-                            <span class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[10px] sm:text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate max-w-[78px] sm:max-w-[120px]">${escapeHtml(payLabel)}</span>
+                        <div class="flex items-center justify-between gap-1.5 pt-3 border-t border-black/[0.04] dark:border-white/[0.06]">
+                            <div class="text-[15px] sm:text-base font-bold shrink-0">${formatEuro(total)}</div>
+                            <span class="px-2.5 py-1 rounded-xl bg-[#f5f5f7] dark:bg-[#2c2c2e] text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 truncate max-w-[82px] sm:max-w-[120px]">${escapeHtml(payLabel)}</span>
                         </div>
                     </div>
                 `;
