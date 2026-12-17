@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мои заказы</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 9999px;
+        }
+        /* Card hover lift */
+        .order-card {
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        @media (hover: hover) {
+            .order-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+            }
+        }
+        .order-card:active {
+            transform: scale(0.98);
+        }
+        /* Glass header */
+        .glass-header {
+            background: rgba(245, 245, 247, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        /* Modal animation */
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* Hide number input arrows */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Sticky Glass Header -->
+    <header class="glass-header sticky top-0 z-30 border-b border-black/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-3">
+            <!-- Top Row: Title, Stats, Action -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="package" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#1d1d1f] leading-none">Мои заказы</h1>
+                        <div class="flex items-center gap-2 mt-1 text-xs font-medium text-neutral-500">
+                            <span id="stat-active">0 активных</span>
+                            <span class="w-1 h-1 rounded-full bg-neutral-300"></span>
+                            <span id="stat-revenue" class="text-neutral-700">0 ₽</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Profile / Sync Status Button -->
+                    <button id="profile-btn" class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white border border-black/5 text-neutral-700 hover:bg-neutral-50 transition flex items-center gap-2 text-sm font-medium shadow-sm" title="Синхронизация и профиль">
+                        <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="hidden sm:inline">Профиль</span>
+                    </button>
+
+                    <!-- New Order Button -->
+                    <button id="new-order-btn" class="px-4 sm:px-5 py-2.5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-95 text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-blue-500/20 transition">
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span>Новый заказ</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Second Row: Search & Filter Pills -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
+                <!-- Search -->
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="Поиск по имени, номеру (#1001), товару..."
+                        class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white/90 border border-black/5 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30 focus:border-[#0071e3] transition shadow-sm"
+                    >
+                    <button id="clear-search-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600 p-0.5">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar" id="filter-container">
+                    <button data-filter="ALL" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-[#1d1d1f] text-white shadow-sm">
+                        Все <span class="ml-1 opacity-70" id="count-all">0</span>
+                    </button>
+                    <button data-filter="Новый" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-white text-neutral-600 border border-black/5 hover:bg-neutral-50">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>Новый <span class="ml-1 opacity-60" id="count-new">0</span>
+                    </button>
+                    <button data-filter="Сборка" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-white text-neutral-600 border border-black/5 hover:bg-neutral-50">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>Сборка <span class="ml-1 opacity-60" id="count-prep">0</span>
+                    </button>
+                    <button data-filter="Отправлен" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-white text-neutral-600 border border-black/5 hover:bg-neutral-50">
+                        <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Отправлен <span class="ml-1 opacity-60" id="count-sent">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content: Product-Style Order Card Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Loading State -->
+        <div id="loading-state" class="flex flex-col items-center justify-center py-24 text-neutral-400">
+            <div class="w-8 h-8 border-2 border-neutral-300 border-t-[#0071e3] rounded-full animate-spin mb-3"></div>
+            <p class="text-sm font-medium">Загрузка заказов...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-24 text-center">
+            <div class="w-16 h-16 rounded-3xl bg-white border border-black/5 flex items-center justify-center mb-4 shadow-sm text-neutral-300">
+                <i data-lucide="inbox" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-neutral-800">Заказов пока нет</h3>
+            <p class="text-sm text-neutral-500 mt-1 max-w-xs">Нажмите «Новый заказ», чтобы быстро добавить первую карточку.</p>
+            <button id="empty-new-btn" class="mt-5 px-5 py-2.5 rounded-2xl bg-[#0071e3] text-white text-sm font-semibold hover:bg-[#0077ed] transition shadow-sm">
+                + Создать первый заказ
+            </button>
+        </div>
+
+        <!-- Orders Grid -->
+        <div id="orders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Cards injected via JS -->
+        </div>
+    </main>
+
+    <!-- Order Create / Edit Modal -->
+    <div id="order-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/35 backdrop-blur-sm p-0 sm:p-4">
+        <div class="modal-animate bg-white w-full sm:max-w-xl rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-black/5 max-h-[92vh] flex flex-col overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-black/5 bg-[#fbfbfd]">
+                <div class="flex items-center gap-2.5">
+                    <span id="modal-order-number" class="px-2.5 py-1 rounded-xl bg-neutral-100 text-neutral-700 font-bold text-sm tracking-tight">#1001</span>
+                    <h2 id="modal-title" class="text-lg font-bold text-[#1d1d1f]">Новый заказ</h2>
+                </div>
+                <button id="close-modal-btn" class="p-2 rounded-full hover:bg-neutral-200/60 text-neutral-500 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <form id="order-form" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+                <!-- Status Selector -->
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2">Статус заказа</label>
+                    <div class="grid grid-cols-3 gap-2" id="status-selector">
+                        <button type="button" data-status="Новый" class="status-opt py-2.5 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-500"></span>Новый
+                        </button>
+                        <button type="button" data-status="Сборка" class="status-opt py-2.5 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>Сборка
+                        </button>
+                        <button type="button" data-status="Отправлен" class="status-opt py-2.5 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Отправлен
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="sm:col-span-2">
+                        <label for="field-name" class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Имя клиента *</label>
+                        <input id="field-name" type="text" required placeholder="Например: Алексей Смирнов" class="w-full px-4 py-3 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 text-sm font-medium outline-none transition">
+                    </div>
+                    <div>
+                        <label for="field-phone" class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Контакт / Телефон</label>
+                        <input id="field-phone" type="text" placeholder="+7 999 000-00-00 или @tg" class="w-full px-4 py-2.5 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 text-sm outline-none transition">
+                    </div>
+                    <div>
+                        <label for="field-address" class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Адрес доставки</label>
+                        <input id="field-address" type="text" placeholder="Город, улица, ПВЗ" class="w-full px-4 py-2.5 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 text-sm outline-none transition">
+                    </div>
+                </div>
+
+                <!-- Payment Method Pills -->
+                <div>
+                    <label class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-2">Метод оплаты</label>
+                    <div class="flex flex-wrap gap-2" id="payment-selector">
+                        <button type="button" data-payment="Перевод" class="payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Перевод</button>
+                        <button type="button" data-payment="Карта" class="payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Карта</button>
+                        <button type="button" data-payment="Наличные" class="payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Наличные</button>
+                        <button type="button" data-payment="Крипта/Другое" class="payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition">Крипта / Другое</button>
+                    </div>
+                </div>
+
+                <!-- Items Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider">Товары в заказе</label>
+                        <span class="text-sm font-bold text-[#1d1d1f]">Итого: <span id="modal-total">0</span> ₽</span>
+                    </div>
+                    <div id="items-list" class="space-y-2">
+                        <!-- Dynamic item rows -->
+                    </div>
+                    <button type="button" id="add-item-btn" class="mt-2.5 w-full py-2.5 rounded-2xl border border-dashed border-neutral-300 hover:border-[#0071e3] hover:text-[#0071e3] text-neutral-500 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Добавить товар
+                    </button>
+                </div>
+
+                <!-- Comment -->
+                <div>
+                    <label for="field-notes" class="block text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-1.5">Комментарий</label>
+                    <textarea id="field-notes" rows="2" placeholder="Пожелания, трек-номер, заметки..." class="w-full px-4 py-2.5 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] focus:ring-2 focus:ring-[#0071e3]/20 text-sm outline-none transition resize-none"></textarea>
+                </div>
+            </form>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 border-t border-black/5 bg-[#fbfbfd] flex items-center justify-between gap-3">
+                <button type="button" id="delete-order-btn" class="hidden px-4 py-2.5 rounded-2xl text-red-600 hover:bg-red-50 text-sm font-semibold transition flex items-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Удалить</span>
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" id="cancel-modal-btn" class="px-4 py-2.5 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-sm font-semibold transition">
+                        Отмена
+                    </button>
+                    <button type="submit" form="order-form" id="save-order-btn" class="px-6 py-2.5 rounded-2xl bg-[#0071e3] hover:bg-[#0077ed] active:scale-95 text-white text-sm font-semibold shadow-sm shadow-blue-500/20 transition">
+                        Сохранить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal (No native confirm!) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="modal-animate bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-black/5 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-[#1d1d1f]">Удалить заказ?</h3>
+            <p class="text-sm text-neutral-500 mt-1">Это действие нельзя отменить. Карточка <span id="confirm-order-num" class="font-semibold text-neutral-700"></span> исчезнет навсегда.</p>
+            <div class="grid grid-cols-2 gap-2.5 mt-6">
+                <button id="confirm-cancel-btn" class="py-2.5 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-sm font-semibold transition">Отмена</button>
+                <button id="confirm-delete-btn" class="py-2.5 rounded-2xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile / Sync Modal -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="modal-animate bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-black/5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#1d1d1f]">Профиль и синхронизация</h3>
+                <button id="close-profile-btn" class="p-1.5 rounded-full hover:bg-neutral-100 text-neutral-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#f5f5f7] space-y-2 text-sm">
+                <div class="flex items-center justify-between">
+                    <span class="text-neutral-500">Статус:</span>
+                    <span id="profile-status-text" class="font-semibold text-emerald-600 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Облако активно
+                    </span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-neutral-500">След. номер:</span>
+                    <span id="profile-next-num" class="font-bold text-[#1d1d1f]">#1001</span>
+                </div>
+                <div class="pt-2 border-t border-black/5">
+                    <span class="block text-xs text-neutral-400 mb-1">ID профиля (для iPhone и Mac):</span>
+                    <div class="flex items-center gap-2">
+                        <code id="profile-user-id" class="text-[11px] bg-white px-2.5 py-1.5 rounded-xl border border-black/5 flex-1 truncate text-neutral-600">...</code>
+                        <button id="copy-id-btn" class="px-2.5 py-1.5 rounded-xl bg-white border border-black/5 hover:bg-neutral-50 text-xs font-semibold text-neutral-700">Копир.</button>
+                    </div>
+                </div>
+            </div>
+            <p class="text-xs text-neutral-400 mt-4 leading-relaxed">
+                Все заказы и счетчик номеров сохраняются автоматически. Чтобы использовать приложение как нативное на iPhone — откройте его в Safari и нажмите «Поделиться» → «На экран „Домой“».
+            </p>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+        <div class="px-4 py-2.5 rounded-2xl bg-[#1d1d1f] text-white text-sm font-medium shadow-xl flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-text">Сохранено</span>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global State
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'solo-shop-orders';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudActive = false;
+
+        let orders = [];
+        let nextOrderNumber = 1001;
+        let currentFilter = 'ALL';
+        let searchQuery = '';
+        let editingOrderId = null;
+
+        let formStatus = 'Новый';
+        let formPayment = 'Перевод';
+        let formItems = [];
+
+        // Sample Russian orders for first-time experience
+        const SAMPLE_ORDERS = [
+            {
+                id: 'sample-1001',
+                orderNumber: 1001,
+                customerName: 'Алексей Смирнов',
+                phone: '+7 999 412-88-10',
+                address: 'Москва, ул. Тверская, д. 12, ПВЗ СДЭК',
+                paymentMethod: 'Перевод',
+                status: 'Новый',
+                items: [
+                    { name: 'Худи оверсайз (Черный, L)', qty: 1, price: 4900 },
+                    { name: 'Носки базовые (набор)', qty: 1, price: 890 }
+                ],
+                total: 5790,
+                notes: 'Позвонить за час до доставки',
+                createdAt: Date.now() - 1000 * 60 * 35
+            },
+            {
+                id: 'sample-1002',
+                orderNumber: 1002,
+                customerName: 'Мария Волкова',
+                phone: '@m_volkova_tg',
+                address: 'Санкт-Петербург, Невский пр. 45',
+                paymentMethod: 'Карта',
+                status: 'Сборка',
+                items: [
+                    { name: 'Сумка шоппер холщовая', qty: 2, price: 1600 }
+                ],
+                total: 3200,
+                notes: 'Упаковать в крафтовый пакет',
+                createdAt: Date.now() - 1000 * 60 * 180
+            },
+            {
+                id: 'sample-1003',
+                orderNumber: 1003,
+                customerName: 'Дмитрий Кузнецов',
+                phone: '+7 921 555-34-21',
+                address: 'Казань, ул. Баумана, 18',
+                paymentMethod: 'Наличные',
+                status: 'Отправлен',
+                items: [
+                    { name: 'Кепка минимал (Графит)', qty: 1, price: 2100 },
+                    { name: 'Футболка плотная (Белая, M)', qty: 1, price: 2500 }
+                ],
+                total: 4600,
+                notes: 'Трек: 14500928311',
+                createdAt: Date.now() - 1000 * 60 * 60 * 22
+            }
+        ];
+
+        // Status styling map
+        const STATUS_STYLES = {
+            'Новый': {
+                badge: 'bg-blue-50 text-blue-600 border-blue-200/60',
+                dot: 'bg-blue-500',
+                next: 'Сборка'
+            },
+            'Сборка': {
+                badge: 'bg-amber-50 text-amber-600 border-amber-200/60',
+                dot: 'bg-amber-500',
+                next: 'Отправлен'
+            },
+            'Отправлен': {
+                badge: 'bg-emerald-50 text-emerald-600 border-emerald-200/60',
+                dot: 'bg-emerald-500',
+                next: 'Новый'
+            }
+        };
+
+        // Format currency
+        const formatPrice = (num) => {
+            return new Intl.NumberFormat('ru-RU').format(Math.round(num || 0)) + ' ₽';
+        };
+
+        // Show Toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2200);
+        }
+
+        // Escape HTML
+        function esc(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Initialize Firebase with seamless fallback to in-memory
+        async function initApp() {
+            lucide.createIcons();
+            bindEvents();
+
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    // Rule 3: Auth BEFORE queries
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    currentUser = auth.currentUser;
+                    if (currentUser) {
+                        isCloudActive = true;
+                        document.getElementById('profile-user-id').textContent = currentUser.uid;
+                        subscribeToCloudData();
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Cloud sync unavailable, running in local mode:', err);
+            }
+
+            // Fallback: In-memory with samples
+            isCloudActive = false;
+            document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+            document.getElementById('profile-status-text').innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span> Локальный режим';
+            document.getElementById('profile-status-text').className = 'font-semibold text-amber-600 flex items-center gap-1.5';
+            document.getElementById('profile-user-id').textContent = 'local-session';
+
+            orders = [...SAMPLE_ORDERS];
+            nextOrderNumber = 1004;
+            document.getElementById('loading-state').classList.add('hidden');
+            render();
+        }
+
+        // Subscribe to Firestore (Rules 1 & 2: strict path, no compound queries)
+        function subscribeToCloudData() {
+            if (!currentUser) return;
+            const userOrdersCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'orders');
+            const metaDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'meta', 'counter');
+
+            // Listen to counter
+            onSnapshot(metaDocRef, (snap) => {
+                if (snap.exists() && typeof snap.data().nextNumber === 'number') {
+                    nextOrderNumber = snap.data().nextNumber;
+                }
+                document.getElementById('profile-next-num').textContent = '#' + nextOrderNumber;
+            }, (err) => console.error('Counter listen error:', err));
+
+            // Listen to orders
+            onSnapshot(userOrdersCol, async (snapshot) => {
+                document.getElementById('loading-state').classList.add('hidden');
+                if (snapshot.empty && orders.length === 0) {
+                    // Seed 3 realistic Russian orders once
+                    const counterSnap = await getDoc(metaDocRef);
+                    if (!counterSnap.exists()) {
+                        await setDoc(metaDocRef, { nextNumber: 1004 });
+                        for (const sample of SAMPLE_ORDERS) {
+                            await setDoc(doc(userOrdersCol, sample.id), sample);
+                        }
+                        return;
+                    }
+                }
+
+                const loaded = [];
+                snapshot.forEach(d => {
+                    loaded.push({ id: d.id, ...d.data() });
+                });
+                // Sort in JS memory (newest first)
+                loaded.sort((a, b) => (b.orderNumber || 0) - (a.orderNumber || 0));
+                orders = loaded;
+
+                // Ensure counter is always ahead of max orderNumber
+                const maxNum = orders.reduce((max, o) => Math.max(max, o.orderNumber || 1000), 1000);
+                if (nextOrderNumber <= maxNum) {
+                    nextOrderNumber = maxNum + 1;
+                }
+                document.getElementById('profile-next-num').textContent = '#' + nextOrderNumber;
+                render();
+            }, (err) => {
+                console.error('Orders listen error:', err);
+                document.getElementById('loading-state').classList.add('hidden');
+                render();
+            });
+        }
+
+        // Save order to Cloud or Memory
+        async function saveOrderToStore(orderData, isNew) {
+            if (isNew) {
+                const assignedNum = nextOrderNumber;
+                orderData.orderNumber = assignedNum;
+                nextOrderNumber = assignedNum + 1;
+
+                if (isCloudActive && currentUser) {
+                    const userOrdersCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'orders');
+                    const metaDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'meta', 'counter');
+                    await setDoc(doc(userOrdersCol, orderData.id), orderData);
+                    await setDoc(metaDocRef, { nextNumber: nextOrderNumber });
+                } else {
+                    orders.unshift(orderData);
+                    render();
+                }
+            } else {
+                if (isCloudActive && currentUser) {
+                    const orderRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'orders', orderData.id);
+                    await setDoc(orderRef, orderData);
+                } else {
+                    const idx = orders.findIndex(o => o.id === orderData.id);
+                    if (idx !== -1) orders[idx] = orderData;
+                    render();
+                }
+            }
+        }
+
+        // Quick cycle status directly on card
+        async function cycleStatus(orderId, e) {
+            e.stopPropagation();
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            const nextStatus = STATUS_STYLES[order.status]?.next || 'Новый';
+            const updated = { ...order, status: nextStatus };
+
+            if (isCloudActive && currentUser) {
+                const orderRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'orders', orderId);
+                await updateDoc(orderRef, { status: nextStatus });
+            } else {
+                const idx = orders.findIndex(o => o.id === orderId);
+                if (idx !== -1) orders[idx] = updated;
+                render();
+            }
+            showToast(`#${order.orderNumber} → ${nextStatus}`);
+        }
+
+        // Delete order
+        async function deleteOrderFromStore(orderId) {
+            if (isCloudActive && currentUser) {
+                const orderRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'orders', orderId);
+                await deleteDoc(orderRef);
+            } else {
+                orders = orders.filter(o => o.id !== orderId);
+                render();
+            }
+            showToast('Заказ удален');
+        }
+
+        // Render Stats, Filters & Grid
+        function render() {
+            const countAll = orders.length;
+            const countNew = orders.filter(o => o.status === 'Новый').length;
+            const countPrep = orders.filter(o => o.status === 'Сборка').length;
+            const countSent = orders.filter(o => o.status === 'Отправлен').length;
+            const activeCount = countNew + countPrep;
+            const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+            document.getElementById('stat-active').textContent = `${activeCount} активных`;
+            document.getElementById('stat-revenue').textContent = formatPrice(totalRevenue);
+            document.getElementById('count-all').textContent = countAll;
+            document.getElementById('count-new').textContent = countNew;
+            document.getElementById('count-prep').textContent = countPrep;
+            document.getElementById('count-sent').textContent = countSent;
+
+            // Filter orders
+            const q = searchQuery.trim().toLowerCase();
+            const filtered = orders.filter(o => {
+                const matchesStatus = currentFilter === 'ALL' || o.status === currentFilter;
+                if (!matchesStatus) return false;
+                if (!q) return true;
+                const numStr = `#${o.orderNumber}`;
+                const itemsStr = (o.items || []).map(i => i.name).join(' ').toLowerCase();
+                return (
+                    (o.customerName || '').toLowerCase().includes(q) ||
+                    numStr.includes(q) ||
+                    String(o.orderNumber).includes(q) ||
+                    (o.phone || '').toLowerCase().includes(q) ||
+                    (o.address || '').toLowerCase().includes(q) ||
+                    itemsStr.includes(q)
+                );
+            });
+
+            const grid = document.getElementById('orders-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            grid.innerHTML = filtered.map(order => {
+                const style = STATUS_STYLES[order.status] || STATUS_STYLES['Новый'];
+                const itemCount = (order.items || []).reduce((acc, i) => acc + (Number(i.qty) || 1), 0);
+                const itemLabel = itemCount === 1 ? '1 товар' : (itemCount >= 2 && itemCount <= 4 ? `${itemCount} товара` : `${itemCount} товаров`);
+
+                return `
+                <article
+                    data-order-id="${esc(order.id)}"
+                    class="order-card cursor-pointer bg-white rounded-[26px] border border-black/[0.06] p-5 flex flex-col justify-between min-h-[210px] sm:min-h-[235px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] relative select-none"
+                >
+                    <!-- Top Row: Order Number (Left) & Status Badge (Right) -->
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold tracking-tight text-neutral-500 bg-[#f5f5f7] px-2.5 py-1 rounded-xl">
+                            #${esc(order.orderNumber)}
+                        </span>
+                        <button
+                            type="button"
+                            data-status-btn="${esc(order.id)}"
+                            title="Нажмите, чтобы быстро сменить статус"
+                            class="px-2.5 py-1 rounded-xl text-xs font-semibold border flex items-center gap-1.5 transition hover:brightness-95 active:scale-95 ${style.badge}"
+                        >
+                            <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+                            ${esc(order.status)}
+                        </button>
+                    </div>
+
+                    <!-- Center: Customer Name (Product Card Title Style) -->
+                    <div class="my-6 text-center px-1">
+                        <h2 class="text-xl sm:text-[22px] font-bold text-[#1d1d1f] tracking-tight leading-snug line-clamp-2">
+                            ${esc(order.customerName)}
+                        </h2>
+                        <p class="text-xs font-medium text-neutral-400 mt-1.5">
+                            ${itemCount > 0 ? itemLabel : 'Без товаров'}${order.phone ? ' · ' + esc(order.phone) : ''}
+                        </p>
+                    </div>
+
+                    <!-- Bottom Row: Total Sum & Payment Method -->
+                    <div class="flex items-center justify-between pt-3 border-t border-black/[0.04]">
+                        <span class="text-base sm:text-lg font-extrabold text-[#1d1d1f] tracking-tight">
+                            ${formatPrice(order.total)}
+                        </span>
+                        <span class="text-[11px] font-semibold text-neutral-500 bg-[#f5f5f7] px-2.5 py-1 rounded-lg">
+                            ${esc(order.paymentMethod || 'Перевод')}
+                        </span>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            // Attach card click listeners
+            grid.querySelectorAll('.order-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = card.getAttribute('data-order-id');
+                    const order = orders.find(o => o.id === id);
+                    if (order) openModal(order);
+                });
+            });
+
+            // Attach quick status cycle listeners
+            grid.querySelectorAll('[data-status-btn]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    cycleStatus(btn.getAttribute('data-status-btn'), e);
+                });
+            });
+
+            lucide.createIcons();
+        }
+
+        // Open Create / Edit Modal
+        function openModal(order = null) {
+            editingOrderId = order ? order.id : null;
+            const modal = document.getElementById('order-modal');
+            const deleteBtn = document.getElementById('delete-order-btn');
+
+            if (order) {
+                document.getElementById('modal-title').textContent = 'Детали заказа';
+                document.getElementById('modal-order-number').textContent = '#' + order.orderNumber;
+                document.getElementById('field-name').value = order.customerName || '';
+                document.getElementById('field-phone').value = order.phone || '';
+                document.getElementById('field-address').value = order.address || '';
+                document.getElementById('field-notes').value = order.notes || '';
+                formStatus = order.status || 'Новый';
+                formPayment = order.paymentMethod || 'Перевод';
+                formItems = (order.items && order.items.length > 0)
+                    ? order.items.map(i => ({ ...i }))
+                    : [{ name: '', qty: 1, price: '' }];
+                deleteBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('modal-title').textContent = 'Новый заказ';
+                document.getElementById('modal-order-number').textContent = '#' + nextOrderNumber;
+                document.getElementById('field-name').value = '';
+                document.getElementById('field-phone').value = '';
+                document.getElementById('field-address').value = '';
+                document.getElementById('field-notes').value = '';
+                formStatus = 'Новый';
+                formPayment = 'Перевод';
+                formItems = [{ name: '', qty: 1, price: '' }];
+                deleteBtn.classList.add('hidden');
+            }
+
+            updateModalPills();
+            renderFormItems();
+            modal.classList.remove('hidden');
+            setTimeout(() => document.getElementById('field-name').focus(), 60);
+        }
+
+        function closeModal() {
+            document.getElementById('order-modal').classList.add('hidden');
+        }
+
+        function updateModalPills() {
+            document.querySelectorAll('.status-opt').forEach(btn => {
+                const st = btn.getAttribute('data-status');
+                if (st === formStatus) {
+                    btn.className = `status-opt py-2.5 px-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-center gap-1.5 ${STATUS_STYLES[st].badge} ring-2 ring-offset-1 ring-black/5`;
+                } else {
+                    btn.className = 'status-opt py-2.5 px-3 rounded-2xl text-xs font-semibold border border-black/5 bg-[#f5f5f7] text-neutral-600 hover:bg-neutral-200/70 transition flex items-center justify-center gap-1.5';
+                }
+            });
+
+            document.querySelectorAll('.payment-opt').forEach(btn => {
+                const pm = btn.getAttribute('data-payment');
+                if (pm === formPayment) {
+                    btn.className = 'payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-[#1d1d1f] text-white border-[#1d1d1f]';
+                } else {
+                    btn.className = 'payment-opt px-3.5 py-2 rounded-xl text-xs font-semibold border transition bg-[#f5f5f7] text-neutral-600 border-black/5 hover:bg-neutral-200/70';
+                }
+            });
+        }
+
+        function renderFormItems() {
+            const container = document.getElementById('items-list');
+            container.innerHTML = formItems.map((item, idx) => `
+                <div class="flex items-center gap-2">
+                    <input
+                        type="text"
+                        data-item-idx="${idx}"
+                        data-field="name"
+                        value="${esc(item.name)}"
+                        placeholder="Название товара"
+                        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
+                    >
+                    <input
+                        type="number"
+                        min="1"
+                        data-item-idx="${idx}"
+                        data-field="qty"
+                        value="${item.qty}"
+                        placeholder="Кол"
+                        class="w-14 px-2 py-2.5 rounded-xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm text-center outline-none transition"
+                    >
+                    <input
+                        type="number"
+                        min="0"
+                        data-item-idx="${idx}"
+                        data-field="price"
+                        value="${item.price}"
+                        placeholder="Цена"
+                        class="w-24 px-3 py-2.5 rounded-xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm text-right outline-none transition"
+                    >
+                    <button
+                        type="button"
+                        data-remove-idx="${idx}"
+                        class="p-2 rounded-xl text-neutral-400 hover:text-red-500 hover:bg-red-50 transition ${formItems.length === 1 ? 'opacity-30 pointer-events-none' : ''}"
+                    >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const idx = Number(e.target.getAttribute('data-item-idx'));
+                    const field = e.target.getAttribute('data-field');
+                    formItems[idx][field] = e.target.value;
+                    updateModalTotal();
+                });
+            });
+
+            container.querySelectorAll('[data-remove-idx]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.getAttribute('data-remove-idx'));
+                    formItems.splice(idx, 1);
+                    renderFormItems();
+                });
+            });
+
+            updateModalTotal();
+            lucide.createIcons();
+        }
+
+        function updateModalTotal() {
+            const sum = formItems.reduce((acc, i) => {
+                return acc + (Number(i.qty) || 0) * (Number(i.price) || 0);
+            }, 0);
+            document.getElementById('modal-total').textContent = new Intl.NumberFormat('ru-RU').format(Math.round(sum));
+        }
+
+        // Bind global UI events
+        function bindEvents() {
+            document.getElementById('new-order-btn').addEventListener('click', () => openModal(null));
+            document.getElementById('empty-new-btn').addEventListener('click', () => openModal(null));
+            document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+            document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+            // Click outside modal to close
+            document.getElementById('order-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'order-modal') closeModal();
+            });
+
+            // Status & Payment selectors
+            document.querySelectorAll('.status-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    formStatus = btn.getAttribute('data-status');
+                    updateModalPills();
+                });
+            });
+            document.querySelectorAll('.payment-opt').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    formPayment = btn.getAttribute('data-payment');
+                    updateModalPills();
+                });
+            });
+
+            // Add item row
+            document.getElementById('add-item-btn').addEventListener('click', () => {
+                formItems.push({ name: '', qty: 1, price: '' });
+                renderFormItems();
+                const inputs = document.querySelectorAll('#items-list input[data-field="name"]');
+                if (inputs.length) inputs[inputs.length - 1].focus();
+            });
+
+            // Submit form
+            document.getElementById('order-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('field-name').value.trim();
+                if (!name) return;
+
+                const cleanItems = formItems
+                    .filter(i => i.name.trim() !== '' || Number(i.price) > 0)
+                    .map(i => ({
+                        name: i.name.trim() || 'Товар',
+                        qty: Math.max(1, Number(i.qty) || 1),
+                        price: Math.max(0, Number(i.price) || 0)
+                    }));
+
+                const total = cleanItems.reduce((acc, i) => acc + i.qty * i.price, 0);
+                const existing = editingOrderId ? orders.find(o => o.id === editingOrderId) : null;
+
+                const orderData = {
+                    id: existing ? existing.id : 'ord-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                    orderNumber: existing ? existing.orderNumber : nextOrderNumber,
+                    customerName: name,
+                    phone: document.getElementById('field-phone').value.trim(),
+                    address: document.getElementById('field-address').value.trim(),
+                    paymentMethod: formPayment,
+                    status: formStatus,
+                    items: cleanItems,
+                    total: total,
+                    notes: document.getElementById('field-notes').value.trim(),
+                    createdAt: existing ? existing.createdAt : Date.now()
+                };
+
+                await saveOrderToStore(orderData, !existing);
+                closeModal();
+                showToast(existing ? `Заказ #${orderData.orderNumber} обновлен` : `Заказ #${orderData.orderNumber} добавлен`);
+            });
+
+            // Delete confirmation flow
+            document.getElementById('delete-order-btn').addEventListener('click', () => {
+                const existing = orders.find(o => o.id === editingOrderId);
+                if (!existing) return;
+                document.getElementById('confirm-order-num').textContent = '#' + existing.orderNumber;
+                document.getElementById('confirm-modal').classList.remove('hidden');
+            });
+            document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+                document.getElementById('confirm-modal').classList.add('hidden');
+            });
+            document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+                if (editingOrderId) {
+                    await deleteOrderFromStore(editingOrderId);
+                }
+                document.getElementById('confirm-modal').classList.add('hidden');
+                closeModal();
+            });
+
+            // Search input
+            const searchInput = document.getElementById('search-input');
+            const clearSearchBtn = document.getElementById('clear-search-btn');
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value;
+                clearSearchBtn.classList.toggle('hidden', !searchQuery);
+                render();
+            });
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                searchQuery = '';
+                clearSearchBtn.classList.add('hidden');
+                render();
+            });
+
+            // Filter pills
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                pill.addEventListener('click', () => {
+                    currentFilter = pill.getAttribute('data-filter');
+                    document.querySelectorAll('.filter-pill').forEach(p => {
+                        if (p === pill) {
+                            p.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-[#1d1d1f] text-white shadow-sm';
+                        } else {
+                            p.className = 'filter-pill px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-white text-neutral-600 border border-black/5 hover:bg-neutral-50';
+                        }
+                    });
+                    render();
+                });
+            });
+
+            // Profile modal
+            document.getElementById('profile-btn').addEventListener('click', () => {
+                document.getElementById('profile-modal').classList.remove('hidden');
+            });
+            document.getElementById('close-profile-btn').addEventListener('click', () => {
+                document.getElementById('profile-modal').classList.add('hidden');
+            });
+            document.getElementById('profile-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'profile-modal') document.getElementById('profile-modal').classList.add('hidden');
+            });
+            document.getElementById('copy-id-btn').addEventListener('click', () => {
+                const txt = document.getElementById('profile-user-id').textContent;
+                const el = document.createElement('textarea');
+                el.value = txt;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                showToast('ID скопирован');
+            });
+
+            // Keyboard shortcuts (Escape to close)
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.getElementById('confirm-modal').classList.add('hidden');
+                    document.getElementById('profile-modal').classList.add('hidden');
+                    closeModal();
+                }
+            });
+        }
+
+        // Start on load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
